@@ -1,0 +1,47 @@
+image: node:22
+
+stages:
+  - lint
+  - test
+  - build
+  - publish
+
+variables:
+  PNPM_HOME: "/.pnpm"
+
+before_script:
+  - corepack enable pnpm
+  - pnpm config set store-dir "$PNPM_HOME"
+  - export PATH="$PNPM_HOME:$PATH"
+  - pnpm i --frozen-lockfile
+
+lint:
+  stage: lint
+  script:
+    - pnpm run lint
+
+test:
+  stage: test
+  needs: [lint]
+  script:
+    - pnpm run test
+
+build:
+  stage: build
+  needs: [lint]
+  script:
+    - pnpm run build
+  artifacts:
+    paths:
+      - dist/
+
+publish:
+  stage: publish
+  needs: [test, build]
+  script:
+    - |
+      echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
+
+    - pnpm publish --access public --no-git-checks
+  rules:
+    - if: $CI_COMMIT_TAG

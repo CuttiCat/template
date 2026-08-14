@@ -1,8 +1,11 @@
 # CuttiCat Open Source Style Guide
 
-> Code style for **`@cutticat/*` npm packages** — public TypeScript libraries maintained on [GitFlic](https://gitflic.ru/team/cutticat-npm) and published to [npmjs.com](https://www.npmjs.com/org/cutticat).
+> Code style for **`@cutticat/*` npm packages** — public TypeScript libraries maintained on
+> [GitFlic](https://gitflic.ru/team/cutticat-npm) and published to
+> [npmjs.com](https://www.npmjs.com/org/cutticat).
 
-This guide applies to every package in the `cutticat-npm` organization. Copy it into each repository’s `documents/` folder when onboarding a new package.
+This guide applies to every package in the `cutticat-npm` organization. Copy it into each
+repository’s `documents/` folder when onboarding a new package.
 
 ## Table of contents
 
@@ -13,6 +16,7 @@ This guide applies to every package in the `cutticat-npm` organization. Copy it 
 - [Types and interfaces](#types-and-interfaces)
 - [Files](#files)
 - [Formatting](#formatting)
+- [Markdown](#markdown)
 - [Recommendations](#recommendations)
 - [Tests](#tests)
 - [React (when applicable)](#react-when-applicable)
@@ -22,12 +26,14 @@ This guide applies to every package in the `cutticat-npm` organization. Copy it 
 
 ### Import order
 
-Imports must appear in this order as **one continuous block** (no blank lines between import lines):
+Imports must appear in this order as **one continuous block** (no blank lines
+between import lines):
 
 1. **Node.js built-ins** (with the `node:` prefix)
 2. **Third-party packages**
 3. **`@cutticat/*` packages** (sibling libraries from the same org)
-4. **Relative imports** within the package (`./` and `../` only — see below)
+4. **Package path aliases** (e.g. `@/`), only if the package already defines them
+5. **Relative imports** within the package (`../` and `./` — see below)
 
 ```typescript
 // ✅ Correct
@@ -36,31 +42,60 @@ import { Readable } from "node:stream"
 import { z } from "zod"
 import { toCamelCase } from "@cutticat/text"
 import type { DeepReadonly } from "@cutticat/types"
-import { formatUser } from "./format-user.js"
-import type { UserMetadata } from "../types.js"
+import { ParseError } from "@/errors/ParseError.js"
+import type { RootNode } from "../ir/types/index.js"
+import { mapPattern } from "./internal/map-pattern.js"
+import type { Parser } from "./Parser.js"
 ```
 
 ### Relative imports
 
-In standalone npm libraries, source code lives under `lib/`. Use relative imports between modules in the same package:
+In standalone npm libraries, source lives under `lib/`. Use relative imports
+between modules in the same package.
 
-- **Prefer** `./` for siblings and `../` for the parent directory (one level up)
-- **Avoid** paths two or more levels up (`../../`) — restructure modules instead
+#### Depth and path shape
+
+- Prefer `./` for siblings and a single `../` for the parent directory
+- Avoid paths two or more levels up (`../../`) — restructure modules instead
+- If deep links are unavoidable and the package already standardizes on `@/`,
+  use `@/` rather than stacking `../`
+
+#### Sort order among relative imports
+
+After groups 1–4 above:
+
+1. **Farther up first** — more `../` segments come higher in the file
+   (`../../` before `../` before `./`)
+2. **Directories before files** at the same depth — `./dir/...` before
+   `./file.js`; same for `../dir/...` vs `../file.js`
+3. **Alphabetical by specifier** when depth and dir/file shape are equal
 
 ```typescript
-// ✅ Correct
-import { helper } from "./helper.js"
-import type { Config } from "../config.js"
+// ✅ Correct — farther parents first; ./dir before ./file
+import { ParseError } from "../../errors/ParseError.js"
+import type { RootNode } from "../ir/types/index.js"
+import { helper } from "./helpers/format.js"
+import type { Config } from "./config.js"
 
-// ❌ Wrong
+// ❌ Wrong — ./ before ../; file before directory at the same level
+import type { Config } from "./config.js"
+import { helper } from "./helpers/format.js"
+import type { RootNode } from "../ir/types/index.js"
+```
+
+```typescript
+// ❌ Wrong — deep relative when the layout can be flattened (or use `@/`)
 import { something } from "../../internal/something.js"
 ```
 
-If a consuming application uses a path alias such as `@/`, that is an **app-level** convention. Do not introduce `@/` inside `@cutticat/*` library source unless the package already standardizes on it.
+If a consuming **application** uses `@/`, that is an app-level convention. Do
+not introduce `@/` inside `@cutticat/*` library source unless **this** package
+already configures and documents it (for example in `tsconfig` `paths`).
 
 ### File extensions
 
-Always include the `.js` extension in import specifiers (even for `.ts` source files) when the project enables `verbatimModuleSyntax`.
+Always include the `.js` extension in import specifiers (even for `.ts` source
+files) when the project enables `verbatimModuleSyntax`.
 
 ```typescript
 // ✅ Correct
@@ -95,13 +130,16 @@ This includes:
 - **Error messages**, assertion text, and log messages emitted by library code
 - **README**, `documents/`, CHANGELOG, and other docs
 - **Test names** and test failure messages
-- **Commit messages**, branch names, PR titles, and issue descriptions (English preferred; consistency matters more than perfection)
+- **Commit messages**, branch names, PR titles, and issue descriptions (English preferred;
+  consistency matters more than perfection)
 
-User-facing UI copy in applications that *consume* these libraries may be localized separately. The libraries themselves stay English.
+User-facing UI copy in applications that *consume* these libraries may be localized separately. The
+libraries themselves stay English.
 
 ### JSDoc
 
-**JSDoc is required for all public API** (exported functions, types, classes, and constants intended for consumers).
+**JSDoc is required for all public API** (exported functions, types, classes, and constants intended
+for consumers).
 
 - **Required** — exported symbols
 - **Optional but encouraged** — internal helpers when behavior is non-obvious
@@ -238,7 +276,9 @@ export function format_date() {}
 ### File names
 
 - **Third-party conventions**: follow the library’s own naming if you add config or generated files
-- **Single primary export** (component, class, schema, type module): `PascalCase` — e.g. `UserTable.tsx`, `DatabaseSchema.ts`. If a file contains many peers with no clear centerpiece, use `kebab-case`
+- **Single primary export** (component, class, schema, type module): `PascalCase` — e.g.
+  `UserTable.tsx`, `DatabaseSchema.ts`. If a file contains many peers with no clear centerpiece, use
+  `kebab-case`
 - **Hooks**: `kebab-case.ts` — e.g. `use-map-variant.ts`
 - **Everything else**: `kebab-case` (utilities, helpers, etc.)
 - **Other patterns** (camelCase file names, `UPPER_CASE`, etc.) — avoid
@@ -274,7 +314,9 @@ if (value == null) {
 const element = document.getElementById("id") ?? undefined
 ```
 
-**Note:** Preferring `undefined` is about the *value*, not always the syntax. Use `?` or `| undefined` as context requires. In `@cutticat/*` packages, prefer the `FullyUndefinable` utility from `@cutticat/types` when both optional styles should be accepted.
+**Note:** Preferring `undefined` is about the *value*, not always the syntax. Use `?` or `|
+undefined` as context requires. In `@cutticat/*` packages, prefer the `FullyUndefinable` utility
+from `@cutticat/types` when both optional styles should be accepted.
 
 ### Operators
 
@@ -297,7 +339,8 @@ if (value == null) {
 
 ### type vs interface
 
-**Prefer `type` for all object shapes.** Use `interface` only when declaration merging is required (extending types from external libraries).
+**Prefer `type` for all object shapes.** Use `interface` only when declaration merging is required
+(extending types from external libraries).
 
 - `type` — objects, unions, intersections, and complex types
 - `export type` — exporting types
@@ -337,7 +380,8 @@ export type ComponentProps = {
 
 ### Optional properties
 
-**In most cases, support both optional styles** (`?` and `| undefined`). In `@cutticat/*` packages, use `FullyUndefinable` from `@cutticat/types`.
+**In most cases, support both optional styles** (`?` and `| undefined`). In `@cutticat/*` packages,
+use `FullyUndefinable` from `@cutticat/types`.
 
 In object types, prefer explicit `| undefined` for optional fields:
 
@@ -510,11 +554,16 @@ Key settings:
 - **Semicolons**: as needed
 - **Trailing commas**: ES5 style
 - **`organizeImports`**: `off` — import order is manual (see [Imports](#imports))
-- **`$schema`**: match the Biome version in `package.json` — see [biomejs.dev](https://biomejs.dev/)
+- **`$schema`**: match the Biome version in `package.json` — see
+  [biomejs.dev](https://biomejs.dev/)
+- **TypeScript line width**: Biome `lineWidth` **100** (source). Markdown docs
+  follow markdownlint **100** — see [Markdown](#markdown)
 
 ### Section comments
 
-Use comments to structure longer functions and components. Section comments are in **English** and surrounded by **blank lines** on both sides, except when the comment is the first line inside a block:
+Use comments to structure longer functions and components. Section comments are in **English** and
+surrounded by **blank lines** on both sides, except when the comment is the first line inside a
+block:
 
 ```typescript
 // ✅ Correct
@@ -541,9 +590,11 @@ Separate logical blocks with blank lines:
 
 - Between class sections
 - Between functions / methods
-- Between variable declarations and subsequent statements (unless a short block reads better compact)
+- Between variable declarations and subsequent statements (unless a short block reads better
+  compact)
 
-**Consecutive control-flow statements** (`if`, `for`, `while`, `try`) on separate lines should use **consistent** formatting:
+**Consecutive control-flow statements** (`if`, `for`, `while`, `try`) on separate lines should use
+**consistent** formatting:
 
 ```typescript
 // ✅ Correct
@@ -600,7 +651,8 @@ else return "gray"
 
 ### Braces in control flow
 
-Prefer single-statement `if` / `for` / `while` **without braces**. Use braces when it improves alignment across consecutive statements:
+Prefer single-statement `if` / `for` / `while` **without braces**. Use braces when it improves
+alignment across consecutive statements:
 
 ```typescript
 // ✅ Correct
@@ -634,7 +686,119 @@ export const buildLabel = (value: string) => {
 }
 ```
 
-**Helpers used in only one function should live at the bottom of that function** (after the main logic), not at the top.
+**Helpers used in only one function should live at the bottom of that function** (after the main
+logic), not at the top.
+
+## Markdown
+
+Package docs under `documents/`, README, and other `.md` files should stay
+lint-clean under **markdownlint** (DavidAnson), which many editors apply on
+save.
+
+When practical, check:
+
+```bash
+npx --yes markdownlint-cli2 "documents/**/*.md" "README.md"
+```
+
+### Prefer native Markdown over code fences
+
+If content can be expressed with Markdown primitives, **do not** wrap it in a
+fenced code block (` ``` ` / ` ```text `).
+
+Prefer:
+
+- Nested **lists** — directory trees, package layout, hierarchies
+- **Tables** — comparisons, path → role mappings
+- **Headings** and paragraphs — document sections
+- Task lists `- [ ]` — plans and checklists
+
+Example — package layout as a list, not a `text` fence:
+
+- `lib/` — library source and public API
+- `tests/` — tests (mirror `lib/` when practical)
+- `documents/` — contributor docs
+- `dist/` — build output (generated)
+
+Keep fences for **real code**, shell commands, JSON/YAML, diffs, and samples
+where whitespace or syntax highlighting matters.
+
+### Tables (MD060)
+
+Use the **compact** style: spaces immediately after `|` and before `|`.
+
+```markdown
+<!-- ✅ -->
+| Column A | Column B |
+| --- | --- |
+| value | value |
+
+<!-- ❌ -->
+| Column A | Column B |
+|----------|----------|
+|value|value|
+```
+
+Separator row: `| --- | --- |` (with spaces), not `|--------|--------|`.
+
+### Links (MD034)
+
+Bare URLs are not allowed.
+
+```markdown
+<!-- ✅ -->
+Docs: [Biome](https://biomejs.dev/)
+See [STRUCTURE.md](STRUCTURE.md)
+
+<!-- ✅ also fine -->
+<https://biomejs.dev/>
+
+<!-- ❌ -->
+https://biomejs.dev/
+```
+
+Prefer `[label](url)` in prose.
+
+### Line length (MD013)
+
+Aim for **100 characters** per line in Markdown prose (same as Biome `lineWidth`
+for TypeScript).
+
+- Wrap long sentences
+- Prefer short link labels over huge bare paths in paragraphs
+- Long lines inside fenced code are usually acceptable; prose is not
+- Wide table rows are often unavoidable; do not force awkward wraps
+
+Ship a package-root `.markdownlint.json` so editors and CI match this intent:
+
+```json
+{
+  "MD013": {
+    "line_length": 100,
+    "code_blocks": false,
+    "tables": false
+  }
+}
+```
+
+Recommend Biome + markdownlint in `.vscode/extensions.json` (committed alongside
+`.vscode/settings.json`):
+
+```json
+{
+  "recommendations": [
+    "biomejs.biome",
+    "DavidAnson.vscode-markdownlint"
+  ]
+}
+```
+
+### Other common rules
+
+- Blank lines around headings, lists, tables, and fences when the linter
+  requires them
+- ATX headings: `# Heading` (not `===` underlines)
+- Keep list markers and fence languages consistent within a file
 
 ## Recommendations
 
@@ -781,11 +945,13 @@ test("translate throws on HTTP 400", async () => {
 
 ### Mocks
 
-Pass mocks through **parameters** (dependency injection). Avoid global patching when a parameter suffices.
+Pass mocks through **parameters** (dependency injection). Avoid global patching when a parameter
+suffices.
 
 ## React (when applicable)
 
-Some packages or downstream apps use React. These rules apply **only when you are writing React components** — most `@cutticat/*` libraries are plain TypeScript modules.
+Some packages or downstream apps use React. These rules apply **only when you are writing React
+components** — most `@cutticat/*` libraries are plain TypeScript modules.
 
 ### Component section order
 
@@ -853,7 +1019,8 @@ const memoizedValue = useMemo(() => {
 }, [dependencies])
 ```
 
-Use `useCallback` for handlers passed to children or used in hook dependency arrays. Use `useMemo` for expensive derived values.
+Use `useCallback` for handlers passed to children or used in hook dependency arrays. Use `useMemo`
+for expensive derived values.
 
 ## Rule violations
 
@@ -873,20 +1040,26 @@ CI runs `lint`, `test` (when present), and `build` on every push; publish runs o
 2. **Missing JSDoc** on exported API
 3. **Wrong JSDoc shape** — single-line `/** Text. */`; multi-line with `*` on each line
 4. **Section comments not in English** — use State, Effects, Handlers, Render, Utils
-5. **Deep relative imports** (`../../`) — flatten module layout
-6. **Constants in UPPER_CASE or PascalCase** — use camelCase
-7. **Private fields without `_` prefix**
-8. **`null` instead of `undefined`** — except third-party interop
-9. **Mutable object parameters** without `Readonly` / `DeepReadonly`
-10. **Optional properties** without `| undefined` when required by package conventions
-11. **`if-else` chains** with three or more branches — use `switch`
-12. **Inconsistent formatting** across consecutive `if` statements
-13. **Trailing exports** — use inline `export`
-14. **Arrow functions** with redundant `{ return ... }` for single expressions
-15. **Section comments** without surrounding blank lines (except at block start)
-16. **Tests not using `node:test`** / `node:assert`
-17. **Global mocks** instead of injected dependencies
-18. **Wrong file naming** — see [File names](#file-names)
+5. **Deep relative imports** (`../../`) without restructuring or an established
+   `@/` alias — see [Relative imports](#relative-imports)
+6. **Relative imports out of depth order** — farther `../` first; `./dir/`
+   before `./file.js`
+7. **Constants in UPPER_CASE or PascalCase** — use camelCase
+8. **Private fields without `_` prefix**
+9. **`null` instead of `undefined`** — except third-party interop
+10. **Mutable object parameters** without `Readonly` / `DeepReadonly`
+11. **Optional properties** without `| undefined` when required by package
+    conventions
+12. **`if-else` chains** with three or more branches — use `switch`
+13. **Inconsistent formatting** across consecutive `if` statements
+14. **Trailing exports** — use inline `export`
+15. **Arrow functions** with redundant `{ return ... }` for single expressions
+16. **Section comments** without surrounding blank lines (except at block start)
+17. **Tests not using `node:test`** / `node:assert`
+18. **Global mocks** instead of injected dependencies
+19. **Wrong file naming** — see [File names](#file-names)
+20. **Markdown** — bare URLs, tight tables, or directory trees in `text` fences
+    instead of lists — see [Markdown](#markdown)
 
 ### Automatic formatting
 
@@ -894,4 +1067,6 @@ Biome applies most formatting rules when you run `pnpm run lint:fix` or `pnpm ru
 
 ---
 
-> **Tip:** When unsure, match existing code in the package and this guide. Consistency beats theoretical perfection. For contribution workflow, see `documents/CONTRIBUTING.md` (when available).
+> **Tip:** When unsure, match existing code in the package and this guide. Consistency beats
+> theoretical perfection. For contribution workflow, see `documents/CONTRIBUTING.md` (when
+> available).

@@ -2,9 +2,12 @@
 
 Thank you for your interest in contributing to CuttiCat open-source libraries.
 
-> Workflow for **`@cutticat/*` npm packages** — standalone TypeScript libraries maintained by the [CuttiCat npm team](https://gitflic.ru/team/cutticat-npm) on GitFlic and published to [npmjs.com](https://www.npmjs.com/org/cutticat).
+> Workflow for **`@cutticat/*` npm packages** — standalone TypeScript libraries maintained by the
+> [CuttiCat npm team](https://gitflic.ru/team/cutticat-npm) on GitFlic and published to
+> [npmjs.com](https://www.npmjs.com/org/cutticat).
 
-This guide applies to every package in the `cutticat-npm` team. Copy it into each repository’s `documents/` folder when onboarding a new package.
+This guide applies to every package in the `cutticat-npm` team. Copy it into each repository’s
+`documents/` folder when onboarding a new package.
 
 ## Contents
 
@@ -19,9 +22,12 @@ This guide applies to every package in the `cutticat-npm` team. Copy it into eac
 
 ## Before you start
 
-- **Language:** All contributions must be in **English** — code comments, JSDoc, documentation, commit messages, and PR descriptions. See [STYLE_GUIDE.md](./STYLE_GUIDE.md).
-- **Scope:** One logical change per PR when possible (bug fix, feature, or docs — not everything at once).
-- **Issues:** For larger changes, open an issue first to discuss approach. For small fixes and typos, a PR alone is fine.
+- **Language:** All contributions must be in **English** — code comments, JSDoc, documentation,
+  commit messages, and PR descriptions. See [STYLE_GUIDE.md](./STYLE_GUIDE.md).
+- **Scope:** One logical change per PR when possible (bug fix, feature, or docs — not everything at
+  once).
+- **Issues:** For larger changes, open an issue first to discuss approach. For small fixes and
+  typos, a PR alone is fine.
 
 ## Development setup
 
@@ -38,9 +44,11 @@ cd <package-name>
 pnpm install
 ```
 
-Replace `<package-name>` with the repository you are working on (e.g. `contacts`, `env`, `zod-extras`).
+Replace `<package-name>` with the repository you are working on (e.g. `contacts`, `env`,
+`zod-extras`).
 
-Packages that depend on other `@cutticat/*` libraries resolve them from [npmjs](https://www.npmjs.com/org/cutticat) like any other consumer.
+Packages that depend on other `@cutticat/*` libraries resolve them from
+[npmjs](https://www.npmjs.com/org/cutticat) like any other consumer.
 
 ### Common commands
 
@@ -59,7 +67,8 @@ Run **lint** and **build** before submitting. Run **test** when the package incl
 
 ### Project layout
 
-Source code lives in `lib/`. Tests live in `tests/` and should mirror the `lib/` structure when practical. See [STRUCTURE.md](./STRUCTURE.md) for package-specific details.
+Source code lives in `lib/`. Tests live in `tests/` and should mirror the `lib/` structure when
+practical. See [STRUCTURE.md](./STRUCTURE.md) for package-specific details.
 
 ### Public API
 
@@ -81,7 +90,8 @@ Follow [STYLE_GUIDE.md](./STYLE_GUIDE.md). Highlights:
 - Biome for formatting and linting (`pnpm run lint`)
 - `type` over `interface` (except declaration merging)
 - Prefer `undefined` over `null`
-- Use utilities from `@cutticat/types` (`DeepReadonly`, `FullyUndefinable`, etc.) when the package already depends on it
+- Use utilities from `@cutticat/types` (`DeepReadonly`, `FullyUndefinable`, etc.) when the package
+  already depends on it
 
 When unsure, match the surrounding code in the package.
 
@@ -114,7 +124,8 @@ docs/update-readme-examples
 
 ### Commits
 
-Write clear commit messages in English. The first line should summarize the change in imperative mood:
+Write clear commit messages in English. The first line should summarize the change in imperative
+mood:
 
 ```text
 Fix validation for empty strings
@@ -140,21 +151,24 @@ pnpm run test    # when available
 
 ### Review
 
-Maintainers may request changes. Address feedback with additional commits on the same branch. Once approved, changes are merged to `main`.
+Maintainers may request changes. Address feedback with additional commits on the same branch. Once
+approved, changes are merged to `main`.
 
 ## Versioning and releases
 
 Packages follow [Semantic Versioning](https://semver.org/):
 
 | Change | Version bump |
-| :-: | :-: |
+| :---: | :---: |
 | Breaking API or behavior | **major** |
 | New backward-compatible feature | **minor** |
 | Bug fix, internal refactor, docs | **patch** |
 
-Releases are published to npmjs by maintainers when a **git tag** matching the package version is pushed (e.g. `1.2.3`). CI runs lint, test (when configured), build, and publish.
+Releases are published to npmjs by maintainers when a **git tag** matching the package version is
+pushed (e.g. `1.2.3`). CI runs lint, test (when configured), build, and publish.
 
-If your change affects multiple `@cutticat/*` packages, mention that in the PR — dependent packages may need coordinated releases.
+If your change affects multiple `@cutticat/*` packages, mention that in the PR — dependent packages
+may need coordinated releases.
 
 ## Questions
 

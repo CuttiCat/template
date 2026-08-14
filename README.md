@@ -1,8 +1,10 @@
 # @cutticat/my-package
 
-Starter template for a new [`@cutticat/*`](https://www.npmjs.com/org/cutticat) TypeScript library (`my-package` is a placeholder — rename before publishing).
+Starter template for a new [`@cutticat/*`](https://www.npmjs.com/org/cutticat) TypeScript library
+(`my-package` is a placeholder — rename before publishing).
 
-> **This repository is a template, not a publishable package.** Follow [documents/SETUP.md](./documents/SETUP.md) after creating a new repository.
+> **This repository is a template, not a publishable package.** Follow
+> [documents/SETUP.md](./documents/SETUP.md) after creating a new repository.
 
 ## What's included
 
@@ -28,7 +30,8 @@ With SSH:
 git clone --depth 1 git@gitflic.ru:cutticat-npm/template.git . && rm -rf .git
 ```
 
-Then `git init`, create a project on [GitFlic](https://gitflic.ru/team/cutticat-npm), and follow [documents/SETUP.md](./documents/SETUP.md).
+Then `git init`, create a project on [GitFlic](https://gitflic.ru/team/cutticat-npm), and follow
+[documents/SETUP.md](./documents/SETUP.md).
 
 ### Or use GitFlic UI
 

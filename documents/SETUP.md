@@ -31,7 +31,8 @@ Create a new project **from template** on GitFlic (not a fork).
 
 ### Connect your repository
 
-After you customize the template, create an empty project `cutticat-npm/<package-name>` on [GitFlic](https://gitflic.ru/team/cutticat-npm) and push:
+After you customize the template, create an empty project `cutticat-npm/<package-name>` on
+[GitFlic](https://gitflic.ru/team/cutticat-npm) and push:
 
 ```bash
 git init
@@ -46,7 +47,7 @@ git push -u origin main
 Update [`package.json`](../package.json):
 
 | Field | Action |
-| :-: | :-: |
+| :---: | :---: |
 | `name` | `@cutticat/<package-name>` (npm scope + short name) |
 | `private` | **Remove** this field (or set to `false`) before publishing |
 | `version` | `1.0.0` for the first release |
@@ -54,7 +55,8 @@ Update [`package.json`](../package.json):
 | `repository.url` | `https://gitflic.ru/project/cutticat-npm/<package-name>` |
 | `keywords` | Relevant npm tags + `cutticat` (remove `template`) |
 
-Replace `<package-name>` and `my-package` everywhere they appear (README, `documents/STRUCTURE.md`, JSDoc in `lib/index.ts`).
+Replace `<package-name>` and `my-package` everywhere they appear (README, `documents/STRUCTURE.md`,
+JSDoc in `lib/index.ts`).
 
 ## 2. Source code
 
@@ -70,7 +72,8 @@ Replace `<package-name>` and `my-package` everywhere they appear (README, `docum
 }
 ```
 
-Install from [npmjs](https://www.npmjs.com/org/cutticat). Publish dependency packages first if this is a new package with internal deps.
+Install from [npmjs](https://www.npmjs.com/org/cutticat). Publish dependency packages first if this
+is a new package with internal deps.
 
 ## 3. Documentation
 
@@ -78,12 +81,14 @@ Install from [npmjs](https://www.npmjs.com/org/cutticat). Publish dependency pac
 - [documents/STRUCTURE.md](./STRUCTURE.md) — package name in title and tree
 - [documents/SCRIPTS.md](./SCRIPTS.md) — optional wording tweaks
 
-`STYLE_GUIDE.md` and `CONTRIBUTING.md` are shared across all `@cutticat/*` packages — usually no edits needed.
+`STYLE_GUIDE.md` and `CONTRIBUTING.md` are shared across all `@cutticat/*` packages — usually no
+edits needed.
 
 ## 4. CI and publish
 
 1. Set `NPM_TOKEN` in GitFlic CI/CD variables (granular token with publish + bypass 2FA).
-2. Release: bump `version` in `package.json`, commit, tag (`1.0.0` — no `v` prefix), push tag → CI publishes to npmjs.
+2. Release: bump `version` in `package.json`, commit, tag (`1.0.0` — no `v` prefix), push tag → CI
+   publishes to npmjs.
 
 ## 5. Verify locally
 
@@ -96,4 +101,6 @@ pnpm run build
 
 ## 6. Team catalog
 
-Add the new package to [cutticat-npm/README.md](https://gitflic.ru/project/cutticat-npm/cutticat-npm) on GitFlic when it is public on npm.
+Add the new package to
+[cutticat-npm/README.md](https://gitflic.ru/project/cutticat-npm/cutticat-npm) on GitFlic when it is
+public on npm.

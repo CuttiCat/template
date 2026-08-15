@@ -782,14 +782,11 @@ Ship a package-root `.markdownlint.json` so editors and CI match this intent:
 ```
 
 Recommend Biome + markdownlint in `.vscode/extensions.json` (committed alongside
-`.vscode/settings.json`):
+`.vscode/settings.json`). Keep the JSON Biome-formatted (single-line array):
 
 ```json
 {
-  "recommendations": [
-    "biomejs.biome",
-    "DavidAnson.vscode-markdownlint"
-  ]
+  "recommendations": ["biomejs.biome", "DavidAnson.vscode-markdownlint"]
 }
 ```
 

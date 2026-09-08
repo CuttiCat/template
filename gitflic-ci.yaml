@@ -1,19 +1,40 @@
 image: node:22
 
+# Store in the job workdir: GitFlic only caches paths inside the job.
+# Cache key has no lockfile checksum — GitFlic does not hash it.
+variables:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+  NODE_OPTIONS: --dns-result-order=ipv4first
+
 stages:
   - lint
-  - test
-  - build
+  - verify
   - publish
 
-variables:
-  PNPM_HOME: "/.pnpm"
+cache:
+  key:
+    - pnpm-2
+  paths:
+    - .pnpm-store
 
 before_script:
-  - corepack enable pnpm
-  - pnpm config set store-dir "$PNPM_HOME"
-  - export PATH="$PNPM_HOME:$PATH"
-  - pnpm i --frozen-lockfile
+  - corepack enable
+  # npmjs from GitFlic runners is flaky; npmmirror is the fallback.
+  - |
+    corepack prepare pnpm@10.17.0 --activate \
+      || (sleep 3 && corepack prepare pnpm@10.17.0 --activate) \
+      || (sleep 6 && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack prepare pnpm@10.17.0 --activate) \
+      || (sleep 3 && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack prepare pnpm@10.17.0 --activate) \
+      || npm install -g pnpm@10.17.0 --registry https://registry.npmmirror.com --fetch-retries=5 \
+      || npm install -g pnpm@10.17.0 --fetch-retries=5
+  - pnpm config set store-dir "$(pwd)/.pnpm-store"
+  - |
+    pnpm install --frozen-lockfile \
+      || (rm -rf .pnpm-store node_modules && pnpm install --frozen-lockfile) \
+      || pnpm install --frozen-lockfile --registry https://registry.npmmirror.com
+  # GitFlic cache strips +x from binaries (biome → EACCES).
+  - find node_modules -type f -name biome -exec chmod +x {} +
+  - find node_modules/.bin -type f -exec chmod +x {} +
 
 lint:
   stage: lint
@@ -21,13 +42,13 @@ lint:
     - pnpm run lint
 
 test:
-  stage: test
+  stage: verify
   needs: [lint]
   script:
     - pnpm run test
 
 build:
-  stage: build
+  stage: verify
   needs: [lint]
   script:
     - pnpm run build

@@ -51,4 +51,4 @@ output in `dist/`.
   [STYLE_GUIDE.md](STYLE_GUIDE.md#markdown)
 - **.vscode/settings.json** — shared VS Code / Cursor settings
 - **.vscode/extensions.json** — Biome + markdownlint recommendations
-- **gitflic-ci.yaml** — lint → test → build → publish on git tag
+- **gitflic-ci.yaml** — lint → test/build → publish on git tag

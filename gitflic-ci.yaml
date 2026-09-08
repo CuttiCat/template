@@ -26,12 +26,14 @@ before_script:
       || npm install -g pnpm@10.17.0 --registry https://registry.npmmirror.com --fetch-retries=5 \
       || npm install -g pnpm@10.17.0 --fetch-retries=5
   - mkdir -p .pnpm-store
+  # Biome uses .gitignore (vcs.useIgnoreFile). The store lives in the job workdir.
+  - |
+    grep -qxF '.pnpm-store/' .gitignore 2>/dev/null || echo '.pnpm-store/' >> .gitignore
   - pnpm config set store-dir "$(pwd)/.pnpm-store"
   - |
     pnpm install --frozen-lockfile \
       || (rm -rf .pnpm-store node_modules && pnpm install --frozen-lockfile) \
       || pnpm install --frozen-lockfile --registry https://registry.npmmirror.com
-  - pnpm rebuild || true
   # GitFlic cache strips +x from binaries (biome → EACCES).
   - chmod -R a+X node_modules/.bin 2>/dev/null || true
   - find node_modules -type f -name biome -exec chmod +x {} + 2>/dev/null || true
@@ -39,7 +41,7 @@ before_script:
 lint:
   stage: lint
   script:
-    - pnpm run lint || node ./node_modules/@biomejs/biome/bin/biome check .
+    - pnpm run lint
 
 test:
   stage: verify

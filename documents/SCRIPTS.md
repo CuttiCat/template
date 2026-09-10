@@ -7,6 +7,7 @@
 - [Overview](#overview)
 - [Requirements](#requirements)
 - [Build](#build)
+- [Packing](#packing)
 - [Testing](#testing)
 - [Linting and formatting](#linting-and-formatting)
 
@@ -39,6 +40,31 @@ pnpm run clean
 
 **Description**: Removes build artifacts  
 **Command**: `rimraf ./dist`
+
+## Packing
+
+`prepack` / `postpack` run automatically on `pnpm pack` and `pnpm publish`.
+Relative README links (`documents/…`) become GitFlic blob URLs for npm; git
+keeps the relative ones.
+
+### `prepack`
+
+```bash
+pnpm run prepack
+```
+
+**Description**: Rewrites relative destinations in `README.md` via
+[`@cutticat/md-url-map`](https://www.npmjs.com/package/@cutticat/md-url-map)
+**Command**: `md-url-map pack`  
+
+### `postpack`
+
+```bash
+pnpm run postpack
+```
+
+**Description**: Restores `README.md` in the working tree after packing  
+**Command**: `git checkout -- README.md`  
 
 ## Testing
 

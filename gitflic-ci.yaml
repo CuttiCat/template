@@ -1,4 +1,4 @@
-image: node:22
+image: node:22.18
 
 # Store in the job workdir: GitFlic only caches paths inside the job.
 # Cache key has no lockfile checksum — GitFlic does not hash it.

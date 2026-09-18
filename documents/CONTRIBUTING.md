@@ -37,7 +37,7 @@ This guide applies to every package in the `cutticat-npm` team. Copy it into eac
 
 ### Requirements
 
-- **Node.js** >= 22.0.0
+- **Node.js** >= 22.18.0
 - **pnpm** >= 10.17.0
 
 ### Clone and install

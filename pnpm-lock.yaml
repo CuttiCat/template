@@ -179,8 +179,8 @@ importers:
         specifier: ^2.6.7
         version: 2.6.7
       '@cutticat/md-url-map':
-        specifier: ^2.0.1
-        version: 2.0.1
+        specifier: ^2.1.0
+        version: 2.1.0
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -266,9 +266,9 @@ packages:
     resolution: {integrity: sha512-A5Z9pOkPjkjn3/XJEH8m/cM8sHK5azasrR4Wjhr0dDzwXkS/FYxGXn5DAutnTqH8cik7/DEwBd6sipKMpe+KDg==}
     engines: {node: '>=22.18.0'}
 
-  '@cutticat/md-url-map@2.0.1':
-    resolution: {integrity: sha512-XrJ616I2oBMwxTSO9YFb9rJ+Tt2AlvBKsd0rb1RUGtHTC7cu+BeblVIOQL31HYtSIqbiEEMYnmyA94NLmHiPEQ==}
-    engines: {node: '>=22.18.0'}
+  '@cutticat/md-url-map@2.1.0':
+    resolution: {integrity: sha512-HDCIxabyjwZ8Dvd5WPbADn2JEBoAyr1aIqGX2iaDZGlkOFLu7hPe74EnHR/j0gsxo0RVYLJpQoC/cXyzMxgp9Q==}
+    engines: {node: '>=24.14.0'}
     hasBin: true
 
   '@cutticat/text@1.1.1':
@@ -865,7 +865,7 @@ snapshots:
     dependencies:
       '@cutticat/types': 1.10.0
 
-  '@cutticat/md-url-map@2.0.1':
+  '@cutticat/md-url-map@2.1.0':
     dependencies:
       '@cutticat/fs-extras': 3.0.1
       '@cutticat/text': 1.1.1

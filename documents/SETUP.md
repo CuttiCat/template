@@ -86,7 +86,9 @@ edits needed.
 
 ## 4. CI and publish
 
-1. Set `NPM_TOKEN` in GitFlic CI/CD variables (granular token with publish + bypass 2FA).
+1. Nothing to set for the npm token: the team runner mounts it into every job
+   (`/run/cutticat-secrets/npm-token`), and `bin/npm-token-rotate` in the workspace renews it.
+   A project-level `NPM_TOKEN` variable is only a fallback for other runners.
 2. Release: bump `version` in `package.json`, commit, tag (`1.0.0` — no `v` prefix), push the tag,
    then start a pipeline on the tag (GitFlic UI or API). GitFlic does not start one on a tag push.
    The `publish` job checks that the tag matches the version and publishes to npmjs; a prerelease

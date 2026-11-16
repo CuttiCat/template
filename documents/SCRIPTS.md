@@ -43,9 +43,9 @@ TypeScript.
 Relative README links (`documents/…`) become GitFlic blob URLs for npm; git
 keeps the relative ones.
 
-Commit README edits before packing: `postpack` restores the file from git and drops uncommitted
-changes. `pnpm pack --dry-run` runs `prepack` but not `postpack` and leaves the rewritten links
-in the working tree.
+`prepack` keeps the original next to it as `.README.md.orig` and `postpack` moves it back, so
+uncommitted README edits survive packing. `pnpm pack --dry-run` runs `prepack` but not `postpack`:
+run `pnpm exec md-url-map restore` afterwards (the next `pack` refuses until you do).
 
 ### `prepack`
 
@@ -63,8 +63,8 @@ pnpm run prepack
 pnpm run postpack
 ```
 
-**Description**: Restores `README.md` in the working tree after packing  
-**Command**: `git checkout -- README.md`  
+**Description**: Puts the original `README.md` back from the backup `prepack` left  
+**Command**: `md-url-map restore`  
 
 ## Testing
 
@@ -79,8 +79,9 @@ maps to `./lib/*`. Type stripping supports erasable syntax only, which `erasable
 pnpm run test
 ```
 
-**Description**: Runs tests  
-**Command**: `node --test "./tests/**/*.test.ts"`
+**Description**: Type-checks `lib/` and `tests/`, then runs the tests. Type stripping does not
+check types, so compile-time tests (`export type …Cases`) only run through this `tsc` step  
+**Command**: `tsc && node --test "./tests/**/*.test.ts"`
 
 ### `test:watch`
 

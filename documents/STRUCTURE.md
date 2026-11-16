@@ -53,7 +53,8 @@ output in `dist/`.
 - **tsdown.config.ts** — entry `lib/index.ts`, output `dist/`, ESM + `.d.ts`
 - **biome.json** — lint and format (Markdown formatter off)
 - **pnpm-workspace.yaml** — pnpm settings: permissions for dependencies
-  (`allowBuilds`, agent skills); tsdown skills are denied
+  (`allowBuilds`, agent skills); tsdown skills are denied; `@cutticat/*` skips the
+  one-day `minimumReleaseAge` delay, since our own CI publishes it
 - **.markdownlint.json** — Markdown line length **100** (MD013); see
   [STYLE_GUIDE.md](STYLE_GUIDE.md#markdown)
 - **.vscode/settings.json** — shared VS Code settings

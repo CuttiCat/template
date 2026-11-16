@@ -10,7 +10,7 @@ Starter template for a new [`@cutticat/*`](https://www.npmjs.com/org/cutticat) T
 
 - **TypeScript** ESM library (`lib/` → `dist/` via [tsdown](https://tsdown.dev/))
 - **Biome** for lint and format
-- **Node.js test runner** + `tsx` (`tests/`)
+- **Node.js test runner** on native type stripping, no loader (`tests/`)
 - **GitFlic CI** — lint, test, build, publish on tag ([`gitflic-ci.yaml`](./gitflic-ci.yaml))
 - **Documentation** — structure, scripts, style guide, contributing
 
@@ -68,6 +68,6 @@ greet("world") // "Hello, world!"
 
 ## Requirements
 
-- Node.js >= 22.18.0
-- pnpm >= 10.17.0
-- TypeScript >= 5.9.0
+- Node.js >= 24.14.0
+- pnpm >= 12.21.0
+- TypeScript >= 7.0.2

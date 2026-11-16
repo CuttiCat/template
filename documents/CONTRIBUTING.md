@@ -37,8 +37,11 @@ This guide applies to every package in the `cutticat-npm` team. Copy it into eac
 
 ### Requirements
 
-- **Node.js** >= 22.18.0
-- **pnpm** >= 10.17.0
+- **Node.js** >= 24.14.0
+- **pnpm** >= 12.21.0
+
+A global pnpm from 10.34 on switches to the version in `packageManager` by itself. Older pnpm 10
+releases fail that switch with `ENOEXEC`; update the global pnpm first (`pnpm self-update`).
 
 ### Clone and install
 

@@ -46,6 +46,9 @@
     "**/Thumbs.db": true
   },
 
+  // TypeScript 7: the native language server (TypeScriptTeam.native-preview)
+  "js/ts.experimental.useTsgo": true,
+
   // Performance optimization for large projects
   "typescript.tsserver.experimental.enableProjectDiagnostics": false,
   "typescript.preferences.includePackageJsonAutoImports": "on"

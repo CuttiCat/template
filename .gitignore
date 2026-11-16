@@ -8,60 +8,34 @@
 node_modules/
 .pnpm-store/
 
-# Tanstack
-.tanstack/
-
-# Build outputs
-out/
+# Build output
 dist/
-dist-ssr/
-build/
 *.tsbuildinfo
 
-# Logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Runtime data
-pids/
-*.pid
-*.seed
-*.pid.lock
-
-# Coverage directory used by tools like istanbul
+# Coverage
 coverage/
 *.lcov
 
-# IDEs
-.cursor/
+# Logs
+*.log
+
+# Editors
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
 *.swp
-*.swo
 *~
 
-# OS Files
+# OS files
 .DS_Store
 ._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
+
+# Environment
+.env*
+!.env*example*
 
 # Temporary files
 tmp/
 *.tmp
-
-# Generated docker files
-compose*.yaml
-
-# Configuration files
-.env*
-
-# Examples
-!*example*

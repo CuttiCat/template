@@ -19,7 +19,7 @@ output in `dist/`.
 
 - `<package-name>/`
   - `lib/` — Library source code
-  - `tests/` — Tests (Node.js test runner + tsx)
+  - `tests/` — Tests (Node.js test runner, native type stripping)
   - `documents/` — Documentation
   - `dist/` — Build artifacts (generated, not committed)
   - `package.json`
@@ -32,23 +32,31 @@ output in `dist/`.
   - `.markdownlint.json`
   - `.editorconfig`
   - `.gitignore`
-  - `.cursorignore`
   - `.gitattributes`
   - `.vscode/`
     - `settings.json` — shared editor settings
-    - `extensions.json` — recommended VS Code / Cursor extensions
+    - `extensions.json` — recommended VS Code extensions
   - `LICENSE.txt`
   - `README.md`
 
 ## Configuration
 
-- **tsconfig.json** — TypeScript for `lib/` and `tests/`; path alias `@/*` →
-  `./lib/*`
-- **tsconfig.build.json** — extends tsconfig, `lib/` only for production build
+- **package.json** `imports` — subpath import `#/*` → `./lib/*`; tests import
+  the code under test through it
+- **package.json** `exports` — a single `./dist/index.js`; TypeScript finds
+  `index.d.ts` next to it
+- **tsconfig.json** — TypeScript 7 for `lib/` and `tests/`; `.ts` import
+  extensions and erasable syntax only, so Node.js runs the sources as is;
+  `lib` matches the `engines.node` floor and moves with it
+- **tsconfig.build.json** — extends tsconfig, `lib/` only, with
+  `isolatedDeclarations` for the production build
 - **tsdown.config.ts** — entry `lib/index.ts`, output `dist/`, ESM + `.d.ts`
-- **biome.json** — lint and format
+- **biome.json** — lint and format (Markdown formatter off)
+- **pnpm-workspace.yaml** — pnpm settings: permissions for dependencies
+  (`allowBuilds`, agent skills); tsdown skills are denied
 - **.markdownlint.json** — Markdown line length **100** (MD013); see
   [STYLE_GUIDE.md](STYLE_GUIDE.md#markdown)
-- **.vscode/settings.json** — shared VS Code / Cursor settings
-- **.vscode/extensions.json** — Biome + markdownlint recommendations
+- **.vscode/settings.json** — shared VS Code settings
+- **.vscode/extensions.json** — Biome, markdownlint and TypeScript 7
+  recommendations
 - **gitflic-ci.yaml** — lint → test/build → publish on git tag

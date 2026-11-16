@@ -17,8 +17,8 @@ Scripts for developing, building, and checking code quality in a `@cutticat/*` l
 
 ## Requirements
 
-- **Node.js**: >= 22.18.0
-- **pnpm**: >= 10.17.0
+- **Node.js**: >= 24.14.0
+- **pnpm**: >= 12.21.0
 
 ## Build
 
@@ -29,23 +29,23 @@ pnpm run build
 ```
 
 **Description**: Type-checks TypeScript and builds the library via tsdown  
-**Command**: `tsc --noEmit -p ./tsconfig.build.json && tsdown`  
-**Output**: Files in `dist/` (`index.js`, `index.d.ts`, source maps)
-
-### `clean`
-
-```bash
-pnpm run clean
-```
-
-**Description**: Removes build artifacts  
-**Command**: `rimraf ./dist`
+**Command**: `tsc -p ./tsconfig.build.json && tsdown`  
+**Output**: Files in `dist/` (`index.js`, `index.d.ts`, source maps). tsdown clears `dist/` before
+each build, so there is no separate `clean` script.  
+**Types**: `tsconfig.build.json` enables `isolatedDeclarations`, so every export needs an explicit
+type and tsdown emits `.d.ts` with oxc instead of the TypeScript compiler. A package whose exports
+are hard to annotate (zod schemas, for example) can turn the option off; tsdown then falls back to
+TypeScript.
 
 ## Packing
 
 `prepack` / `postpack` run automatically on `pnpm pack` and `pnpm publish`.
 Relative README links (`documents/…`) become GitFlic blob URLs for npm; git
 keeps the relative ones.
+
+Commit README edits before packing: `postpack` restores the file from git and drops uncommitted
+changes. `pnpm pack --dry-run` runs `prepack` but not `postpack` and leaves the rewritten links
+in the working tree.
 
 ### `prepack`
 
@@ -68,6 +68,11 @@ pnpm run postpack
 
 ## Testing
 
+Tests run on Node.js directly: native type stripping executes `.ts` files without a loader. Tests
+import the code under test through the `#/*` subpath import (`#/example.ts`), which `package.json`
+maps to `./lib/*`. Type stripping supports erasable syntax only, which `erasableSyntaxOnly` in
+`tsconfig.json` enforces: no `enum`, `namespace`, or constructor parameter properties.
+
 ### `test`
 
 ```bash
@@ -75,7 +80,7 @@ pnpm run test
 ```
 
 **Description**: Runs tests  
-**Command**: `tsx --test "./tests/**/*.test.ts"`
+**Command**: `node --test "./tests/**/*.test.ts"`
 
 ### `test:watch`
 
@@ -84,7 +89,7 @@ pnpm run test:watch
 ```
 
 **Description**: Runs tests in watch mode  
-**Command**: `tsx --test --watch "./tests/**/*.test.ts"`
+**Command**: `node --test --watch "./tests/**/*.test.ts"`
 
 ### `test:coverage`
 
@@ -93,11 +98,12 @@ pnpm run test:coverage
 ```
 
 **Description**: Runs tests with coverage report  
-**Command**: `tsx --test --experimental-test-coverage "./tests/**/*.test.ts"`
+**Command**: `node --test --experimental-test-coverage "./tests/**/*.test.ts"`
 
 ## Linting and formatting
 
-Uses [Biome](https://biomejs.dev/) for style checks and formatting.
+Uses [Biome](https://biomejs.dev/) for style checks and formatting. Biome's Markdown formatter is
+off: markdownlint (`.markdownlint.json`) owns Markdown.
 
 ### `lint`
 

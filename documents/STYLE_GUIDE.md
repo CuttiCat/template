@@ -41,7 +41,7 @@ between import lines):
 1. **Node.js built-ins** (with the `node:` prefix)
 2. **Third-party packages**
 3. **`@cutticat/*` packages** (sibling libraries from the same org)
-4. **Package path aliases** (e.g. `@/`), only if the package already defines them
+4. **Subpath imports** of the package (`#/`, see below)
 5. **Relative imports** within the package (`../` and `./` — see below)
 
 ```typescript
@@ -51,23 +51,25 @@ import { Readable } from "node:stream"
 import { z } from "zod"
 import { toCamelCase } from "@cutticat/text"
 import type { DeepReadonly } from "@cutticat/types"
-import { ParseError } from "@/errors/ParseError.js"
-import type { RootNode } from "../ir/types/index.js"
-import { mapPattern } from "./internal/map-pattern.js"
-import type { Parser } from "./Parser.js"
+import { ParseError } from "#/errors/ParseError.ts"
+import type { RootNode } from "../ir/types/index.ts"
+import { mapPattern } from "./internal/map-pattern.ts"
+import type { Parser } from "./Parser.ts"
 ```
 
 ### Relative imports
 
-In standalone npm libraries, source lives under `lib/`. Every package maps `@/*` to `./lib/*` in
-`tsconfig.json`.
+In standalone npm libraries, source lives under `lib/`. Every package maps `#/*` to `./lib/*` in
+the `imports` field of `package.json`. Node.js, TypeScript and the bundler read this one mapping,
+so there is no `paths` alias in `tsconfig.json`.
 
 #### Depth and path shape
 
 - Inside `lib/`, use `./` for siblings and a single `../` for the parent directory
-- Never stack `../../` — import through `@/` instead, or restructure modules
-- **Tests** always import the code under test through `@/` (`@/strings/cases.js`), never
-  `../lib/...`; shared test helpers may use a `@tests/` alias when the package defines one
+- Never stack `../../` — import through `#/` instead, or restructure modules
+- **Tests** always import the code under test through `#/` (`#/strings/cases.ts`), never
+  `../lib/...`; shared test helpers may use a `#tests/*` subpath import when the package defines
+  one
 
 #### Sort order among relative imports
 
@@ -75,40 +77,45 @@ After groups 1–4 above:
 
 1. **Parent first** — `../` before `./`
 2. **Directories before files** at the same depth — `./dir/...` before
-   `./file.js`; same for `../dir/...` vs `../file.js`
+   `./file.ts`; same for `../dir/...` vs `../file.ts`
 3. **Alphabetical by specifier** when depth and dir/file shape are equal
 
 ```typescript
 // ✅ Correct — parent first; ./dir before ./file
-import { ParseError } from "@/errors/ParseError.js"
-import type { RootNode } from "../ir/types/index.js"
-import { helper } from "./helpers/format.js"
-import type { Config } from "./config.js"
+import { ParseError } from "#/errors/ParseError.ts"
+import type { RootNode } from "../ir/types/index.ts"
+import { helper } from "./helpers/format.ts"
+import type { Config } from "./config.ts"
 
 // ❌ Wrong — ./ before ../; file before directory at the same level
-import type { Config } from "./config.js"
-import { helper } from "./helpers/format.js"
-import type { RootNode } from "../ir/types/index.js"
+import type { Config } from "./config.ts"
+import { helper } from "./helpers/format.ts"
+import type { RootNode } from "../ir/types/index.ts"
 ```
 
 ```typescript
 // ❌ Wrong — deep relative path
-import { something } from "../../internal/something.js"
+import { something } from "../../internal/something.ts"
 
 // ✅ Correct
-import { something } from "@/internal/something.js"
+import { something } from "#/internal/something.ts"
 ```
 
 ### File extensions
 
-Always include the `.js` extension in import specifiers (even for `.ts` source
-files): packages compile with `module` and `moduleResolution` set to `nodenext`, which requires it.
+Import specifiers name the real source file, `.ts` extension included. Tests run on Node.js
+native type stripping, which loads exactly the file in the specifier and does not map `.js` to
+`.ts`. `allowImportingTsExtensions` lets TypeScript accept these specifiers; tsdown bundles
+`dist/`, so none of them reach the published code.
 
 ```typescript
 // ✅ Correct
+import { toCamelCase } from "./cases.ts"
+
+// ❌ Wrong — no such file on disk
 import { toCamelCase } from "./cases.js"
 
-// ❌ Wrong
+// ❌ Wrong — no extension
 import { toCamelCase } from "./cases"
 ```
 
@@ -311,25 +318,47 @@ Other type names:
   and `InMemoryLocker`, `Source` by `CbrSource`. An implementation that does nothing is
   `NoOp<Contract>`: `NoOpLocker`, `NoOpSource`
 
-### Private class fields and methods
+### Private and protected class members
 
-Private fields and methods start with an **underscore** (`_`):
+Private fields and methods are JavaScript private members with `#`: they are private at runtime,
+not only to the type checker, and the `#private` marker in `.d.ts` makes the class nominal.
+Protected members keep the TypeScript `protected` modifier and start with an **underscore** (`_`),
+so the two kinds read apart at a glance:
 
 ```typescript
 // ✅ Correct
 export class ApiClient {
-  private readonly _baseUrl: string
-  private readonly _timeoutMs: number
+  readonly #baseUrl: string
+  static #instances: number = 0
 
+  protected readonly _timeoutMs: number
+
+  #makeRequest(): void {}
+
+  protected _buildUrl(path: string): string {}
+}
+
+// ❌ Wrong — TypeScript-only privacy, underscore no longer marks a private member
+export class ApiClient {
+  private readonly _baseUrl: string
   private _makeRequest(): void {}
 }
 
-// ❌ Wrong
+// ❌ Wrong — protected member without the underscore
 export class ApiClient {
-  private readonly baseUrl: string
-  private makeRequest(): void {}
+  protected buildUrl(path: string): string {}
 }
 ```
+
+The `private` modifier is left for `private constructor()`, which `#` cannot express.
+
+Two runtime traits of `#` members to keep in mind:
+
+- A method that reads `this.#x` throws `TypeError` when `this` is a `Proxy` around the instance.
+  This happens when a consumer puts the instance into a store that wraps objects in proxies, such
+  as Vue `reactive()` or Valtio. The fix is on the consumer side: `markRaw(instance)` in Vue, or
+  keeping clients and other service objects out of reactive state
+- `console.log` and `util.inspect` in Node.js do not print `#` fields; the debugger shows them
 
 ### Functions and variables
 
@@ -412,7 +441,7 @@ if (value == null) {
 - `type` — objects, unions, intersections, and complex types
 - `export type` — exporting types
 - `interface` — declaration merging only
-- `enum` — never; use a string-literal union
+- `enum` — never; use a string-literal union (see [Erasable syntax](#erasable-syntax))
 
 ```typescript
 // ✅ Correct
@@ -439,6 +468,32 @@ export interface ComponentProps {
 // ✅ Correct
 export type ComponentProps = {
   title: string
+}
+```
+
+### Erasable syntax
+
+Sources use only TypeScript syntax that erases to plain JavaScript: tests run them on Node.js
+type stripping, which removes types and generates nothing. `erasableSyntaxOnly` in `tsconfig.json`
+turns the rest into compile errors:
+
+- `enum` — use a string-literal union, or an `as const` object when values are needed at runtime
+- `namespace` — use modules
+- Constructor parameter properties — declare the field and assign it in the constructor
+
+```typescript
+// ✅ Correct
+export class BcryptEncoder {
+  readonly #rounds: number
+
+  constructor(rounds: number) {
+    this.#rounds = rounds
+  }
+}
+
+// ❌ Wrong — parameter property
+export class BcryptEncoder {
+  constructor(private readonly rounds: number) {}
 }
 ```
 
@@ -480,7 +535,7 @@ Optional class fields are `T | undefined`, without `?`: the constructor always a
 // ✅ Correct
 export class ApiClient {
   readonly timeoutMs: number | undefined
-  private readonly _logger: Logger | undefined
+  readonly #logger: Logger | undefined
 }
 
 // ❌ Wrong — `this.timeoutMs = options.timeoutMs` does not compile
@@ -663,6 +718,12 @@ The lenient twin calls the strict one or shares its logic; it does not re-implem
   with real defaults, so tests and callers can replace them without patching globals
 - Pluggable behaviour is a `type` contract with method members, implemented by classes with
   `implements` (see [naming](#types-interfaces-and-classes))
+- Async I/O accepts a `signal: AbortSignal` option and passes it down to `fetch` and other calls
+  that take one. Timeouts are `AbortSignal.timeout(ms)` combined with the caller's signal through
+  `AbortSignal.any`, not hand-made timers
+- A class that owns a resource (connection, file handle, timer, subscription) releases it in
+  `[Symbol.asyncDispose]()` or `[Symbol.dispose]()`, so callers can write `await using`. A
+  `close()` or `stop()` method may stay as the named entry point; dispose calls it
 - Prefer **classes** for things with state and behaviour. A `create<Thing>` factory fits when it
   reads better at the call site, for example when the result is a function or a plain object
   rather than an instance, or when its type is inferred from the arguments. When a sensible
@@ -758,9 +819,9 @@ Re-export nested folder indexes first, then files in that folder. Separate the t
 blank line:
 
 ```typescript
-export * from "./transformers/index.js"
+export * from "./transformers/index.ts"
 
-export * from "./when.js"
+export * from "./when.ts"
 ```
 
 If the barrel has only folders or only files, keep one continuous block. Entries inside each group
@@ -782,6 +843,7 @@ Key settings:
 - **`organizeImports`**: `off` — import order is manual (see [Imports](#imports))
 - **`noNonNullAssertion`**: `off` — see [Non-null assertions](#non-null-assertions)
 - **`noControlCharactersInRegex`**: `off` — text-processing packages match control characters
+- **Markdown formatter**: `off` — markdownlint owns `.md` files (see [Markdown](#markdown))
 - **`$schema`**: match the Biome version in `package.json` — see
   [biomejs.dev](https://biomejs.dev/)
 - **TypeScript line width**: Biome `lineWidth` **100** (source). Markdown docs
@@ -824,12 +886,12 @@ export class CachingSource implements Source {
 
   // Fields
 
-  private readonly _source: Source
+  readonly #source: Source
 
   // Constructor
 
   constructor({ source }: Readonly<CachingSourceOptions>) {
-    this._source = source
+    this.#source = source
   }
 
   // Methods
@@ -839,9 +901,13 @@ export class CachingSource implements Source {
   /** @inheritdoc */
   async getRate(currency: string): Promise<number> {}
 
+  // - Protected
+
+  protected _cacheKey(currency: string): string {}
+
   // - Private
 
-  private _isFresh(entry: Readonly<CacheEntry>): boolean {}
+  #isFresh(entry: Readonly<CacheEntry>): boolean {}
 }
 ```
 
@@ -1034,12 +1100,16 @@ Ship a package-root `.markdownlint.json` so editors and CI match this intent:
 }
 ```
 
-Recommend Biome + markdownlint in `.vscode/extensions.json` (committed alongside
-`.vscode/settings.json`). Keep the JSON Biome-formatted (single-line array):
+Recommend Biome, markdownlint and the TypeScript 7 language server in `.vscode/extensions.json`
+(committed alongside `.vscode/settings.json`):
 
 ```json
 {
-  "recommendations": ["biomejs.biome", "DavidAnson.vscode-markdownlint"]
+  "recommendations": [
+    "biomejs.biome",
+    "DavidAnson.vscode-markdownlint",
+    "TypeScriptTeam.native-preview"
+  ]
 }
 ```
 
@@ -1073,17 +1143,22 @@ throw new Error("Invalid step.")
 ```
 
 A custom error class is worth it only when callers need to tell the failure apart in `catch`.
-Such classes live in `lib/errors/`, one file per class, set `this.name`, and take
-`Readonly<ErrorOptions>` to keep the `cause`:
+Such classes live in `lib/errors/`, one file per class, set `name` to a string literal, and take
+`Readonly<ErrorOptions>` to keep the `cause`. Not `SourceResponseError.name`: a minifier in the
+consumer's build renames classes, and the error would report itself as `e`:
 
 ```typescript
 export class SourceResponseError extends Error {
+  override name = "SourceResponseError"
+
   constructor(message: string, options: Readonly<ErrorOptions> = {}) {
     super(message, options)
-    this.name = SourceResponseError.name
   }
 }
 ```
+
+To check whether an unknown value is an error, use `Error.isError(value)`: unlike `instanceof
+Error`, it works across realms (workers, `vm` contexts, iframes).
 
 ### Async/await
 
@@ -1113,6 +1188,29 @@ Handle errors with `try/catch` or rethrow. Do not swallow exceptions silently. T
 is a lenient function whose contract is "`undefined` on invalid input" (`tryParseX`, a lookup):
 it may catch a third-party error with a bare `catch {}` and return `undefined`. Misuse by the
 caller (wrong argument types, broken options) still throws.
+
+### Built-ins first
+
+Do not write a helper the runtime already has. Within the supported Node.js range these cover
+most of what packages used to hand-roll:
+
+| Task | Built-in |
+| --- | --- |
+| Group items by key | `Object.groupBy`, `Map.groupBy` |
+| Set algebra | `Set.prototype.union`, `intersection`, `difference`, `isSubsetOf` |
+| Lazy transforms over iterables | iterator helpers: `Iterator.from(x).map(...).filter(...)` |
+| Sorted or patched copy of an array | `toSorted`, `toReversed`, `toSpliced`, `with` |
+| Collect an async iterable | `Array.fromAsync` |
+| Promise with external resolve | `Promise.withResolvers` |
+| Run a callback that may throw synchronously | `Promise.try` |
+| Escape text for a `RegExp` | `RegExp.escape` |
+| Deep copy of plain data | `structuredClone` |
+| Validate or parse a URL without `try` | `URL.canParse`, `URL.parse` |
+| Cleanup of several resources | `DisposableStack`, `AsyncDisposableStack` |
+
+`lib` in `tsconfig.json` follows the `engines.node` floor, so an API the floor lacks (`Temporal`,
+`Uint8Array.fromBase64` on Node.js 24) does not compile. It becomes available when the floor
+moves.
 
 ### Non-null assertions
 
@@ -1150,7 +1248,7 @@ Node.js packages use the built-in test runner and assertions:
 ```typescript
 import assert from "node:assert"
 import { test } from "node:test"
-import { toCamelCase } from "@/strings/cases.js"
+import { toCamelCase } from "#/strings/cases.ts"
 
 test("toCamelCase converts strings correctly", () => {
   assert.strictEqual(toCamelCase("hello world"), "helloWorld")
@@ -1172,7 +1270,8 @@ Run tests with:
 pnpm run test
 ```
 
-Type-only packages (no runtime) test with `tsc --noEmit` instead of `node:test`. Put `*.test.ts`
+Type-only packages (no runtime) test with `tsc` (the package tsconfig sets `noEmit`) instead of
+`node:test`. Put `*.test.ts`
 files under `tests/` (mirror `lib/`) and assert with compile-time predicates from the package.
 See `documents/STRUCTURE.md` for how this repository runs tests.
 
@@ -1304,12 +1403,13 @@ pipeline started by hand on a version tag (see `documents/SETUP.md`).
 4. **Section comments not in English** — see [Section comments](#section-comments)
 5. **JSDoc tags** — `@param` with `—` instead of `-`, `@throws` without the error class,
    `@template` instead of `@typeParam`, `@default` instead of "Defaults to" — see [Tags](#tags)
-6. **Deep relative imports** (`../../`) — use `@/`; tests import through `@/`, not `../lib/` —
+6. **Deep relative imports** (`../../`) — use `#/`; tests import through `#/`, not `../lib/` —
    see [Relative imports](#relative-imports)
 7. **Relative imports out of depth order** — farther `../` first; `./dir/`
-   before `./file.js`
+   before `./file.ts`; **`.js` or missing extensions** in specifiers
 8. **Constants in UPPER_CASE or PascalCase** — use camelCase (Zod schemas excepted)
-9. **Private fields without `_` prefix**
+9. **`private _x` instead of `#x`**, or **`protected` members without `_`** — see
+   [Private and protected class members](#private-and-protected-class-members)
 10. **`null` instead of `undefined`** — except third-party interop
 11. **Exported arrow functions** or **missing return types** — see
     [Declarations](#declarations)
@@ -1318,7 +1418,7 @@ pipeline started by hand on a version tag (see `documents/SETUP.md`).
 13. **Bare `?:`** instead of `FullyUndefinable` — see [Optional properties](#optional-properties)
 14. **`readonly` inside type bodies** or mutable object parameters — see
     [Immutability](#immutability)
-15. **`enum`** instead of a string-literal union
+15. **`enum`, `namespace` or parameter properties** — see [Erasable syntax](#erasable-syntax)
 16. **Error messages** with a trailing period or without the offending value — see
     [Error handling](#error-handling)
 17. **`if-else` chains** with three or more branches — use `switch`
@@ -1333,6 +1433,11 @@ pipeline started by hand on a version tag (see `documents/SETUP.md`).
 25. **Wrong file naming** — see [File names](#file-names)
 26. **Markdown** — bare URLs, tight tables, or directory trees in `text` fences
     instead of lists — see [Markdown](#markdown)
+27. **Hand-rolled helpers** for what the runtime provides — see [Built-ins first](#built-ins-first)
+28. **Resources without dispose** or **async I/O without `signal`** — see
+    [Dependencies and contracts](#dependencies-and-contracts)
+29. **`this.name = X.name`** in error classes — use a string literal, see
+    [Error handling](#error-handling)
 
 ### Automatic formatting
 

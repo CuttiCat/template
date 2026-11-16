@@ -3,4 +3,4 @@
  *
  * @packageDocumentation
  */
-export * from "./example.js"
+export * from "./example.ts"

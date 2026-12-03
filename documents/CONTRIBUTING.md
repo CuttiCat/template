@@ -174,8 +174,9 @@ Packages follow [Semantic Versioning](https://semver.org/):
 | New backward-compatible feature | **minor** |
 | Bug fix, internal refactor, docs | **patch** |
 
-Releases are published to npmjs by maintainers when a **git tag** matching the package version is
-pushed (e.g. `1.2.3`). CI runs lint, test (when configured), build, and publish.
+Releases are published to npmjs by maintainers: they push a **git tag** matching the package
+version (e.g. `1.2.3`, no `v` prefix) and start a pipeline on it by hand, since GitFlic does not
+start one on a tag push. CI runs lint, test (when configured), build, and publish.
 
 If your change affects multiple `@cutticat/*` packages, mention that in the PR — dependent packages
 may need coordinated releases.

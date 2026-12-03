@@ -1393,7 +1393,8 @@ pnpm run format      # format
 ```
 
 CI runs `lint`, then `test` (when present) and `build` on every push. Publishing runs in a
-pipeline started by hand on a version tag (see `documents/SETUP.md`).
+pipeline started by hand on a version tag (see
+[Versioning and releases](CONTRIBUTING.md#versioning-and-releases)).
 
 ### Common review findings
 

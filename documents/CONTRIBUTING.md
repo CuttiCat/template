@@ -70,6 +70,19 @@ pnpm run test          # run tests (if the package has them)
 
 Run **lint** and **build** before submitting. Run **test** when the package includes a test script.
 
+### Git hooks
+
+`pnpm install` installs git hooks from `.husky/` through [husky](https://typicode.github.io/husky/).
+If they do not fire, run `pnpm exec husky`.
+
+- **pre-commit** runs `biome check --staged` on staged files: quick feedback. Biome reads the files
+  from disk, so unstaged edits in a staged file are checked too.
+- **pre-push** checks out each pushed branch tip into a temporary worktree and runs the CI checks
+  there: lint, test, and build. Uncommitted files do not affect the result. Tags and branch
+  deletions are skipped.
+
+`git push --no-verify` skips the hooks. Keep it for emergencies: whatever fails the hook fails CI.
+
 ## Making changes
 
 ### Project layout

@@ -51,9 +51,16 @@ Update [`package.json`](../package.json):
 | `name` | `@cutticat/<package-name>` (npm scope + short name) |
 | `private` | **Remove** this field (or set to `false`) before publishing |
 | `version` | `1.0.0` for the first release |
-| `description` | One-line summary of the library |
+| `description` | What the package does, in one line (see below) |
 | `repository.url` | `https://gitflic.ru/project/cutticat-npm/<package-name>` |
 | `keywords` | Relevant npm tags + `cutticat` (remove `template`) |
+
+Start `description` with what the package does. Leave out "CuttiCat" and "library": the scope and the
+registry already say that. Use the same text for the project on GitFlic and in the team catalog.
+
+| Instead of | Write |
+| --- | --- |
+| CuttiCat library for working with objects | Precisely typed object utilities: pick, omit, map, deep merge |
 
 Replace `<package-name>` and `my-package` everywhere they appear (README, `documents/STRUCTURE.md`,
 JSDoc in `lib/index.ts`).

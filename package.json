@@ -5,7 +5,7 @@
     "access": "public"
   },
   "version": "0.0.0",
-  "description": "CuttiCat My Package Library — replace before publishing",
+  "description": "What the package does, in one line. Replace before publishing",
   "author": "Maksim Victorovich Fomin",
   "repository": {
     "type": "git",

@@ -56,7 +56,7 @@ Update [`package.json`](../package.json):
 | `keywords` | Relevant npm tags + `cutticat` (remove `template`) |
 
 Start `description` with what the package does. Leave out "CuttiCat" and "library": the scope and the
-registry already say that. Use the same text for the project on GitFlic and in the team catalog.
+registry already say that. Use the same text for the project on GitFlic.
 
 | Instead of | Write |
 | --- | --- |
@@ -109,9 +109,3 @@ pnpm run lint
 pnpm run test
 pnpm run build
 ```
-
-## 6. Team catalog
-
-Add the new package to
-[cutticat-npm/README.md](https://gitflic.ru/project/cutticat-npm/cutticat-npm) on GitFlic when it is
-public on npm.

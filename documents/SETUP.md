@@ -75,7 +75,7 @@ JSDoc in `lib/index.ts`).
 
 ```json
 "dependencies": {
-  "@cutticat/types": "^1.7.2"
+  "@cutticat/types": "^2.3.0"
 }
 ```
 
